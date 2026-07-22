@@ -1,0 +1,19 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Database (local database file)
+*.db
+*.sqlite3
+
+# Environment/IDE files
+.venv/
+venv/
+ENV/
+env/
+.vscode/
+.idea/
+.project
+.pydevproject
+.gemini/
