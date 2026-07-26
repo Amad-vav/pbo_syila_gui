@@ -218,7 +218,7 @@ def initialize_database():
     conn.commit()
     
     # Check if we need to seed
-    cursor.execute("SELECT COUNT(*) FROM users")
+    cursor.execute("SELECT COUNT(*) FROM users WHERE email IN ('kasir@syila.com', 'admin@syila.com')")
     if cursor.fetchone()[0] == 0:
         # Seed users (1 admin, 1 cashier, 3 customers)
         import hashlib
