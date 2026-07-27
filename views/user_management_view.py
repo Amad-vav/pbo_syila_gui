@@ -29,14 +29,24 @@ class UserDialog(ctk.CTkToplevel):
         self.geometry(f"{w}x{h}+{(sw-w)//2}+{(sh-h)//2}")
         
     def _build(self):
-        container = ctk.CTkFrame(self, fg_color="transparent")
-        container.pack(fill="both", expand=True, padx=30, pady=25)
+        # 1. Action Buttons Frame (Pinned to the bottom of the dialog)
+        btn_frame = ctk.CTkFrame(self, fg_color="transparent")
+        btn_frame.pack(side="bottom", fill="x", padx=25, pady=15)
+        
+        ctk.CTkButton(btn_frame, text="Simpan", fg_color=GREEN, hover_color=GREEN_DARK, text_color=TEXT_ACTIVE,
+                      font=ctk.CTkFont(size=FS_BODY, weight="bold"), height=36, command=self._save).pack(side="right", padx=5)
+        ctk.CTkButton(btn_frame, text="Batal", fg_color=BG_SIDEBAR, hover_color=BG_SIDEBAR_HOVER, text_color=TEXT_SIDEBAR,
+                      font=ctk.CTkFont(size=FS_BODY, weight="bold"), height=36, command=self.destroy).pack(side="right", padx=5)
+                      
+        # 2. Scrollable Form Container (Occupies space above buttons)
+        container = ctk.CTkScrollableFrame(self, fg_color="transparent")
+        container.pack(side="top", fill="both", expand=True, padx=15, pady=(15, 0))
         
         label_role = "KASIR" if self.role == 'kasir' else "MEMBER"
         title_text = f"EDIT DATA {label_role}" if self.user_data else f"TAMBAH {label_role} BARU"
         ctk.CTkLabel(container, text=title_text, 
                      font=ctk.CTkFont(family="Outfit", size=18, weight="bold"),
-                     text_color=GOLD).pack(pady=(0, 15))
+                     text_color=GOLD).pack(pady=(5, 15))
                      
         # If adding a new member, show warning about Rp 10.000 fee
         if self.role == 'customer' and not self.user_data:
@@ -115,15 +125,6 @@ class UserDialog(ctk.CTkToplevel):
             self.status_combo = ctk.CTkComboBox(container, values=["aktif", "tidak aktif"], fg_color=BG_INPUT, border_color=BORDER_LIGHT, text_color=TEXT_DARK)
             self.status_combo.pack(fill="x", pady=(0, 10))
             self.status_combo.set(self.user_data.get('status', 'aktif').lower())
-            
-        # Action Buttons
-        btn_frame = ctk.CTkFrame(container, fg_color="transparent")
-        btn_frame.pack(fill="x", pady=(15, 0))
-        
-        ctk.CTkButton(btn_frame, text="Simpan", fg_color=GREEN, hover_color=GREEN_DARK, text_color=TEXT_ACTIVE,
-                      font=ctk.CTkFont(size=FS_BODY, weight="bold"), command=self._save).pack(side="right", padx=5)
-        ctk.CTkButton(btn_frame, text="Batal", fg_color=BG_SIDEBAR, hover_color=BG_SIDEBAR_HOVER, text_color=TEXT_SIDEBAR,
-                      font=ctk.CTkFont(size=FS_BODY, weight="bold"), command=self.destroy).pack(side="right", padx=5)
                       
     def _save(self):
         name = self.name_entry.get().strip()
@@ -246,6 +247,7 @@ class UserManagementView(ctk.CTkFrame):
         sb = ttk.Scrollbar(tab, orient="vertical", command=self.cashier_tree.yview)
         self.cashier_tree.configure(yscrollcommand=sb.set)
         sb.grid(row=1, column=1, sticky="ns", pady=10)
+        self.cashier_tree.bind("<Double-1>", lambda e: self.on_edit_cashier())
         
     def _build_member_tab(self, tab):
         tab.grid_columnconfigure(0, weight=1)
@@ -302,6 +304,7 @@ class UserManagementView(ctk.CTkFrame):
         sb = ttk.Scrollbar(tab, orient="vertical", command=self.member_tree.yview)
         self.member_tree.configure(yscrollcommand=sb.set)
         sb.grid(row=1, column=1, sticky="ns", pady=10)
+        self.member_tree.bind("<Double-1>", lambda e: self.on_edit_member())
         
     def load_cashiers(self):
         for item in self.cashier_tree.get_children():

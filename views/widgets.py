@@ -142,3 +142,5 @@ def apply_treeview_style(style_name: str):
               background=[("selected", GREEN)],
               foreground=[("selected", TEXT_ACTIVE)])
     return style
+
+

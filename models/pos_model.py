@@ -142,10 +142,10 @@ def create_order(customer_user_id, customer_name, shipping_address, shipping_met
                 
         invoice_no = f"{prefix}{seq:03d}"
         
-        # Calculate subtotal
+        # menghitung subtotal
         raw_subtotal = sum(item['qty'] * item['price'] for item in cart_items)
         
-        # Calculate discounts
+        # menghitung diskon
         discount_percent = 0
         points_used = 0
         points_earned = 0
@@ -604,57 +604,121 @@ def delete_user(user_id):
 
 # Product CRUD
 def create_product(category_id, name, price, unit, stock, description):
+    # Validasi input
+    if not name.strip():
+        return False, "Nama produk tidak boleh kosong."
+
+    if category_id is None:
+        return False, "Kategori harus dipilih."
+
+    try:
+        price = float(price)
+        stock = int(stock)
+    except ValueError:
+        return False, "Harga atau stok tidak valid."
+
+    if price <= 0:
+        return False, "Harga produk harus lebih dari 0."
+
+    if stock < 0:
+        return False, "Stok tidak boleh bernilai negatif."
+
     conn = get_connection()
     cursor = conn.cursor()
+
     try:
         cursor.execute("""
-            INSERT INTO products (category_id, name, price, unit, stock, description, status)
+            INSERT INTO products
+            (category_id, name, price, unit, stock, description, status)
             VALUES (?, ?, ?, ?, ?, ?, 'aktif')
         """, (category_id, name, price, unit, stock, description))
-        
+
         prod_id = cursor.lastrowid
-        
-        cursor.execute("""
-            INSERT INTO stock_histories (product_id, reference_id, reference_type, qty, transaction_type)
-            VALUES (?, 0, 'StockAdjustment', ?, 'Stok Masuk')
-        """, (prod_id, stock))
-        
+
+        # Simpan riwayat stok hanya jika stok awal > 0
+        if stock > 0:
+            cursor.execute("""
+                INSERT INTO stock_histories
+                (product_id, reference_id, reference_type, qty, transaction_type)
+                VALUES (?, ?, ?, ?, ?)
+            """, (
+                prod_id,
+                0,
+                'StockAdjustment',
+                stock,
+                'Stok Masuk'
+            ))
+
         conn.commit()
         return True, prod_id
+
     except Exception as e:
         conn.rollback()
         print("create_product error:", e)
         return False, str(e)
+
     finally:
         conn.close()
 
 def update_product(product_id, category_id, name, price, unit, stock, description, status):
+    # Validasi input
+    if not name.strip():
+        return False, "Nama produk tidak boleh kosong."
+
+    try:
+        price = float(price)
+        stock = int(stock)
+    except ValueError:
+        return False, "Harga atau stok tidak valid."
+
+    if price <= 0:
+        return False, "Harga produk harus lebih dari 0."
+
+    if stock < 0:
+        return False, "Stok tidak boleh negatif."
+
     conn = get_connection()
     cursor = conn.cursor()
+
     try:
-        cursor.execute("SELECT stock FROM products WHERE id=?", (product_id,))
-        old_stock = cursor.fetchone()[0]
-        
+        # Ambil stok lama
+        cursor.execute(
+            "SELECT stock FROM products WHERE id=?",
+            (product_id,)
+        )
+
+        row = cursor.fetchone()
+
+        if row is None:
+            return False, "Produk tidak ditemukan."
+
+        old_stock = row[0]
+
+        # Update produk
         cursor.execute("""
-            UPDATE products 
-            SET category_id=?, name=?, price=?, unit=?, stock=?, description=?, status=?, updated_at=CURRENT_TIMESTAMP
-            WHERE id=?
-        """, (category_id, name, price, unit, stock, description, status, product_id))
-        
+            UPDATE products
+            SET category_id=?, name=?, price=?, unit=?, stock=?, description=?, status=?, updated_at=CURRENT_TIMESTAMP WHERE id=?
+            """, ( category_id, name, price, unit, stock, description, status, product_id))
+
+        # Catat perubahan stok
         diff = stock - old_stock
+
         if diff != 0:
-            tx_type = 'Stok Masuk' if diff > 0 else 'Stok Keluar'
+            tx_type = "Stok Masuk" if diff > 0 else "Stok Keluar"
+
             cursor.execute("""
                 INSERT INTO stock_histories (product_id, reference_id, reference_type, qty, transaction_type)
-                VALUES (?, 0, 'StockAdjustment', ?, ?)
-            """, (product_id, diff, tx_type))
-            
+                VALUES (?, ?, ?, ?, ?)
+            """, (product_id, 0, 'StockAdjustment', abs(diff), tx_type))
+
         conn.commit()
-        return True, "Product updated successfully."
+        return True, "Produk berhasil diperbarui."
+
     except Exception as e:
         conn.rollback()
         print("update_product error:", e)
         return False, str(e)
+
     finally:
         conn.close()
 

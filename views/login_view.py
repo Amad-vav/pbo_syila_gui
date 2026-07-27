@@ -94,8 +94,7 @@ class LoginView(ctk.CTkFrame):
             text_color=TEXT_MED, font=ctk.CTkFont(size=16),
             command=toggle_pass
         )
-        btn_eye.grid(row=0, column=1, padx=(6, 0))
-        
+        btn_eye.grid(row=0, column=1, padx=(6, 0))        
         # Error Label
         self.err_lbl = ctk.CTkLabel(
             self.card, text="",
@@ -103,7 +102,6 @@ class LoginView(ctk.CTkFrame):
             text_color=RED, anchor="w"
         )
         self.err_lbl.grid(row=7, column=0, padx=40, sticky="w", pady=(8, 0))
-        
         # Login Button
         self.btn_login = ctk.CTkButton(
             self.card, text="Masuk sebagai Kasir",

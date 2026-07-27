@@ -3,7 +3,7 @@ from models.database import initialize_database
 from controllers.main_controller import MainController
 
 def main():
-    # 1. Initialize DB (Creates SQLite file + schema if MySQL connection fails/is not run)
+    # 1. Initialize DB 
     initialize_database()
     
     # 2. Appearance config
