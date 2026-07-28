@@ -72,6 +72,20 @@ Aplikasi kasir desktop modern (Point of Sale) khusus untuk toko buah **Syila Bua
    - **Akun Kasir**:
      - Email: `kasir@syila.com`
      - Password: `kasir123`
-   - **Akun Admin**:
-     - Email: `admin@syila.com`
-     - Password: `admin`
+
+---
+
+## 📸 Tangkapan Layar (Screenshot GUI)
+
+Berikut adalah beberapa tampilan antarmuka dari aplikasi kasir **Syila Buah**:
+
+| Halaman Login | Antarmuka Kasir (POS) |
+| :---: | :---: |
+| ![Tampilan Login](assets/login.png) | ![Tampilan POS Kasir](assets/pos.png) |
+
+| Kelola Stok Buah | Laporan Bisnis & Retur |
+| :---: | :---: |
+| ![Kelola Stok](assets/stok.png) | ![Laporan & Retur](assets/laporan.png) |
+
+> **Catatan**:  file screenshot aplikasi ini di dalam folder `assets/` dengan nama file `login.png`, `pos.png`, `stok.png`, dan `laporan.png`
+
